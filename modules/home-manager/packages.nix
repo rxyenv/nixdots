@@ -126,9 +126,6 @@
         mangohud
         mangojuice
         vkbasalt
-        mpv
-        mpvpaper
-        gpu-screen-recorder
         dust
         duf
         tealdeer

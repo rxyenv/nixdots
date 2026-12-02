@@ -19,6 +19,12 @@
     {
       services.hyprpolkitagent.enable = true;
 
+      home.packages = with pkgs; [
+        hyprpicker
+        playerctl
+        wiremix
+      ];
+
       xdg.configFile =
         builtins.listToAttrs (
           map (name: {

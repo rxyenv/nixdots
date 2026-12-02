@@ -3,16 +3,25 @@
   flake.modules.nixos.profile-gaming =
     { pkgs, ... }:
 
+    let
+      protonGeVersion = "GE-Proton11-16";
+      protonGe = pkgs.proton-ge-bin.overrideAttrs {
+        version = protonGeVersion;
+        src = pkgs.fetchzip {
+          url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${protonGeVersion}/${protonGeVersion}-x86_64.tar.gz";
+          hash = "sha256-AIv3wdmorDzC0usW8A2slIDKfGvUGHWm1w0TmFEudWo=";
+        };
+      };
+    in
     {
       nixpkgs.overlays = [ inputs.millennium.overlays.default ];
 
       programs.steam = {
         enable = true;
         package = pkgs.millennium-steam;
+        extraCompatPackages = [ protonGe ];
         gamescopeSession.enable = true;
       };
-
-      environment.systemPackages = [ pkgs.protonup-qt ];
 
       programs.gamescope.enable = true;
 

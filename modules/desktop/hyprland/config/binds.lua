@@ -13,19 +13,17 @@ hl.bind(
   mainMod .. " + Escape",
   hl.dsp.exec_cmd("noctalia msg panel-toggle session")
 )
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("zen0x-launch-or-focus nautilus 'uwsm-app -- nautilus'"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(programs.browser))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center notifications"))
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
 
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("zen0x-launch-or-focus Code 'uwsm-app -- code'"))
-hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("zen0x-launch-or-focus vesktop 'uwsm-app -- vesktop'"))
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("zen0x-launch-audio"))
-hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("zen0x-launch-bluetooth"))
-hl.bind(mainMod .. " + CTRL + W", hl.dsp.exec_cmd("zen0x-launch-wifi"))
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "r" }))
@@ -66,11 +64,6 @@ for _, s in ipairs(scratchpads) do
   )
 end
 
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("zen0x-capture-screenshot region"))
-hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd("zen0x-capture-screenshot window"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd("zen0x-capture-screenshot fullscreen"))
-hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd("zen0x-capture-screenrecording region"))
-hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("zen0x-capture-screenrecording fullscreen"))
 hl.bind(mainMod .. " + CTRL + Escape", hl.dsp.exec_cmd("systemctl suspend"))
 hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("easyeffects"))
 
@@ -93,7 +86,6 @@ hl.bind(mainMod .. " + Tab", function()
   end
 end)
 
-hl.bind("Print", hl.dsp.exec_cmd("zen0x-capture-screenshot smart"))
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
@@ -110,8 +102,8 @@ hl.bind("XF86AudioMute",
   hl.dsp.exec_cmd("noctalia msg volume-mute"),
   { locked = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("noctalia msg mic-mute"), { locked = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("zen0x-brightness-display +5%"), { locked = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("zen0x-brightness-display 5%-"), { locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up"))
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down"))
 
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

@@ -16,9 +16,12 @@ end
 if monitor_connected("DP-1") then
   hl.monitor({ output = "eDP-1", disabled = true })
   hl.monitor({ output = "DP-1", mode = "1920x1080@300.00", position = "0x0", scale = "1", })
+  return "DP-1"
 elseif monitor_connected("HDMI-A-1") then
   hl.monitor({ output = "eDP-1", disabled = true })
   hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@180", position = "0x0", scale = "1", })
-else
-  hl.monitor({ output = "eDP-1", mode = "1920x1080@144", position = "0x0", scale = "1", })
+  return "HDMI-A-1"
 end
+
+hl.monitor({ output = "eDP-1", mode = "1920x1080@144", position = "0x0", scale = "1", })
+return "eDP-1"

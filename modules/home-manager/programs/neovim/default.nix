@@ -23,7 +23,7 @@
       xdg.configFile = configFileEntries // {
         # Lazy writes plugin pins here when installing or updating plugins.
         "nvim/lazy-lock.json".source = config.lib.file.mkOutOfStoreSymlink
-          "${config.home.homeDirectory}/nixdots/modules/apps/neovim/config/lazy-lock.json";
+          "${config.home.homeDirectory}/nixdots/modules/home-manager/programs/neovim/config/lazy-lock.json";
       };
     }
 ;

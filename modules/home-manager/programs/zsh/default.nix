@@ -18,8 +18,8 @@
       programs.zsh = {
         enable = true;
         enableCompletion = false; # The reference config initializes compinit.
-        envExtra = builtins.readFile ./zsh/zshenv;
-        profileExtra = builtins.readFile ./zsh/zprofile;
+        envExtra = builtins.readFile ./config/zshenv;
+        profileExtra = builtins.readFile ./config/zprofile;
         initContent =
           builtins.replaceStrings
             [ "@autosuggestions@" "@highlighting@" "@fzf-tab@" ]
@@ -28,7 +28,7 @@
               "${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
               "${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh"
             ]
-            (builtins.readFile ./zsh/zshrc);
+            (builtins.readFile ./config/zshrc);
       };
 
       # The reference config initializes these integrations in .zshrc.

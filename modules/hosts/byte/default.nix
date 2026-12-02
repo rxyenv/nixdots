@@ -10,7 +10,7 @@ in
     specialArgs = { inherit inputs; };
 
     modules = [
-      ./_hardware.nix
+      ./_hardware-configuration.nix
       config.flake.modules.nixos.profile-amd
       config.flake.modules.nixos.profile-gaming
       config.flake.modules.nixos.profile-workstation

@@ -4,6 +4,15 @@ NixOS configuration for `byte`, an AMD gaming and workstation desktop.
 
 Built with [flake-parts](https://flake.parts) and [import-tree](https://github.com/vic/import-tree). Host configs live in `modules/hosts/<name>/`; new hosts are auto-discovered, no `flake.nix` edits needed.
 
+## Repository layout
+
+- `modules/hosts/` contains machine configurations. Each host imports its own `_hardware-configuration.nix`, which `import-tree` skips because of the leading underscore.
+- `modules/nixos/` contains shared system configuration. `profiles/` contains modules selected by each host.
+- `modules/home-manager/` contains user configuration and application modules under `programs/`. Programs with separate config files keep them in a `config/` directory beside `default.nix`.
+- `modules/desktop/` contains compositor, theming, and desktop session configuration.
+- `modules/flake/` contains the module registry and development shells.
+- `assets/wallpapers/` contains wallpaper images.
+
 ---
 
 ## Fresh install
@@ -69,7 +78,7 @@ Verify the mounted devices and filesystem types with `findmnt -R /mnt`.
 
 ```bash
 nixos-generate-config --root /mnt
-cp /mnt/etc/nixos/hardware-configuration.nix modules/hosts/byte/_hardware.nix
+cp /mnt/etc/nixos/hardware-configuration.nix modules/hosts/byte/_hardware-configuration.nix
 ```
 
 ### 6. Install
@@ -156,6 +165,6 @@ repository password for recovery.
 
 ## Adding a new host
 
-1. Create `modules/hosts/<name>/` with `default.nix` and `_hardware.nix`
+1. Create `modules/hosts/<name>/` with `default.nix` and `_hardware-configuration.nix`
 2. Follow the same pattern as `byte` in `default.nix`
 3. The `import-tree` input auto-discovers the new module — no changes to `flake.nix` needed

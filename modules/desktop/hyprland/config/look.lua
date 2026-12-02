@@ -1,7 +1,7 @@
 hl.config({
   general = {
-    gaps_in = 10,
-    gaps_out = 20,
+    gaps_in = 5,
+    gaps_out = 10,
     gaps_workspaces = 0,
     border_size = 2,
     ["col.active_border"] = "rgba(cba6f7ff)",
@@ -11,21 +11,25 @@ hl.config({
     layout = "dwindle",
   },
   decoration = {
-    rounding = 8,
-    rounding_power = 3,
+    rounding = 20,
+    rounding_power = 2,
     active_opacity = 0.97,
     inactive_opacity = 0.85,
     fullscreen_opacity = 1,
     shadow = {
-      enabled = false,
+      enabled = true,
+      range = 4,
+      render_power = 3,
+      color = 0xee1a1a1a,
     },
     blur = {
       enabled = true,
-      size = 8,
-      passes = 3,
+      xray = true,
+      size = 3,
+      passes = 2,
       ignore_opacity = true,
       new_optimizations = true,
-      vibrancy = 0,
+      vibrancy = 0.1696,
     },
   },
   animations = {

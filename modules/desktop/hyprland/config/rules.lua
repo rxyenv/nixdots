@@ -33,7 +33,7 @@ hl.window_rule({
   match = { class = "^dev\\.noctalia\\.Noctalia$" },
   float = true,
   center = true,
-  size = { 1080, 920 },
+  size = { "monitor_w*0.5625", "monitor_h*0.85" },
 })
 
 -- ── Global window behavior ─────────────────────────────────
@@ -86,20 +86,7 @@ float_centered("float-file-managers",
   { class = "^(org.gnome.Nautilus|thunar|org.gnome.LoupeD)$", fullscreen = false },
   0.6, 0.65)
 
--- TUI utilities (network, audio, bluetooth) + floating terminal
-float_centered("float-tui-tools",
-  { class = "^org\\.zen0x\\.(impala|wiremix|bluetui|floating-terminal)$" },
-  0.55, 0.6)
-
--- btop wants room for all its boxes
-float_centered("float-btop",
-  { class = "^(org.zen0x.btop)$" },
-  0.85, 0.85)
-
 -- Small utility windows
-float_centered("float-satty",
-  { class = "^(com.gabm.satty)$", fullscreen = false },
-  0.5, 0.6)
 float_centered("float-android-studio-welcome",
   { class = "^(jetbrains-studio)$", title = "^Welcome to Android Studio$", fullscreen = false },
   0.45, 0.55)
@@ -172,10 +159,14 @@ end
 -- ── Workspaces ─────────────────────────────────────────────
 
 -- Persistent workspaces 1-5; workspace 6 is created on demand.
-for i = 1, 5 do
+local workspace_monitor = require("monitors")
+local workspace_names = { "web", "terminal", "code", "chat", "game" }
+for i, name in ipairs(workspace_names) do
   hl.workspace_rule({
     workspace = tostring(i),
+    monitor = workspace_monitor,
     persistent = true,
+    default_name = name,
   })
 end
 
