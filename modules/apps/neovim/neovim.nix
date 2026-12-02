@@ -1,10 +1,9 @@
 {
   flake.modules.homeManager.neovim =
-    { pkgs, lib, ... }:
+    { config, pkgs, lib, ... }:
     let
-      # Individual file symlinks (not a whole-dir symlink) so lazy.nvim can still
-      # write lazy-lock.json / state into ~/.config/nvim alongside the vendored files.
-      vendoredFiles = lib.filesystem.listFilesRecursive ./config;
+      lockfile = ./config/lazy-lock.json;
+      vendoredFiles = lib.remove lockfile (lib.filesystem.listFilesRecursive ./config);
       relPath = file: lib.removePrefix (toString ./config + "/") (toString file);
       configFileEntries = lib.listToAttrs (
         map (file: {
@@ -21,7 +20,11 @@
         gcc
       ];
 
-      xdg.configFile = configFileEntries;
+      xdg.configFile = configFileEntries // {
+        # Lazy writes plugin pins here when installing or updating plugins.
+        "nvim/lazy-lock.json".source = config.lib.file.mkOutOfStoreSymlink
+          "${config.home.homeDirectory}/nixdots/modules/apps/neovim/config/lazy-lock.json";
+      };
     }
 ;
 }

@@ -14,7 +14,7 @@
         idevicerestore
         libirecovery
         efibootmgr
-        btrfs-progs
+        xfsprogs
         parted
         ntfs3g
         bubblewrap
@@ -22,6 +22,8 @@
         mono
         dotnet-sdk
       ];
+
+      environment.sessionVariables.DOTNET_CLI_TELEMETRY_OPTOUT = "true";
 
       services.ratbagd.enable = true;  # daemon piper talks to
       services.usbmuxd.enable = true;

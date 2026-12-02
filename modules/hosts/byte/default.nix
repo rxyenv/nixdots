@@ -1,4 +1,8 @@
-{ config, inputs, ... }:
+{ config, inputs, lib, ... }:
+
+let
+  commonModules = lib.filterAttrs (name: _: !(lib.hasPrefix "profile-" name)) config.flake.modules.nixos;
+in
 
 {
   flake.nixosConfigurations.byte = inputs.nixpkgs.lib.nixosSystem {
@@ -7,6 +11,9 @@
 
     modules = [
       ./_hardware.nix
+      config.flake.modules.nixos.profile-amd
+      config.flake.modules.nixos.profile-gaming
+      config.flake.modules.nixos.profile-workstation
       inputs.home-manager.nixosModules.home-manager
 
       ({ pkgs, ... }: {
@@ -38,6 +45,6 @@
         };
       }
     ]
-    ++ builtins.attrValues (builtins.removeAttrs config.flake.modules.nixos [ "nvidia" ]);
+    ++ builtins.attrValues commonModules;
   };
 }

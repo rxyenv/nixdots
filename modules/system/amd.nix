@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.amd =
+  flake.modules.nixos.profile-amd =
     { pkgs, ... }:
 
     {

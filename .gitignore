@@ -2,7 +2,8 @@
 .claude/
 .clinerules/
 .cursor/
-.github/
+.github/*
+!.github/workflows/
 .opencode/
 .windsurf/
 AGENTS.md

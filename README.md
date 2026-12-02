@@ -1,11 +1,6 @@
 # nixdots
 
-NixOS configuration for two machines:
-
-| Host | Type |
-|------|------|
-| `byte` | Desktop (AMD) |
-| `bit` | Laptop (Intel) |
+NixOS configuration for `byte`, an AMD gaming and workstation desktop.
 
 Built with [flake-parts](https://flake.parts) and [import-tree](https://github.com/vic/import-tree). Host configs live in `modules/hosts/<name>/`; new hosts are auto-discovered, no `flake.nix` edits needed.
 
@@ -40,60 +35,47 @@ partition path ending in `-part1`.
 
 ### 4. Partition and mount
 
-The primary SSD is formatted as Btrfs. If a secondary SSD is provided, it is
-added to the filesystem with RAID0 data and RAID1 metadata. Press Enter at the
-secondary prompt to use only the primary SSD.
+For a blank system SSD, use a GPT partition table with a 1 GiB EFI System
+Partition and an XFS root partition. If you use a secondary SSD, give it its own
+XFS partition for `/data`.
 
-> **Warning:** this destroys all data on the selected SSDs.
+Formatting erases the selected partitions. For an existing XFS installation,
+mount the existing filesystems and skip the format commands.
 
-```bash
-lsblk -d -o NAME,SIZE,MODEL,SERIAL
-
-read -rp "Primary SSD (/dev/disk/by-id/...): " primary_ssd
-read -rp "Secondary SSD (optional, Enter to skip): " secondary_ssd
-
-disko_args=(--mode destroy,format,mount --argstr primaryDisk "$primary_ssd")
-if [[ -n "$secondary_ssd" ]]; then
-  disko_args+=(--argstr secondaryDisk "$secondary_ssd")
-fi
-
-sudo nix run github:nix-community/disko/latest -- \
-  "${disko_args[@]}" ./disko.nix
-```
-
-Confirm that Disko mounted the new filesystem:
+Replace the partition paths below with the ones you identified using `lsblk`.
 
 ```bash
-findmnt --target /mnt
-findmnt --target /mnt/boot
-findmnt --target /mnt/home
-findmnt --target /mnt/nix
+esp=/dev/disk/by-id/YOUR_SYSTEM_SSD-part1
+root=/dev/disk/by-id/YOUR_SYSTEM_SSD-part2
+mkfs.fat -F 32 "$esp"
+mkfs.xfs "$root"
+mount "$root" /mnt
+mkdir -p /mnt/boot
+mount "$esp" /mnt/boot
 ```
+
+For an optional secondary SSD:
+
+```bash
+data=/dev/disk/by-id/YOUR_DATA_SSD-part1
+mkfs.xfs "$data"
+mkdir -p /mnt/data
+mount "$data" /mnt/data
+```
+
+Verify the mounted devices and filesystem types with `findmnt -R /mnt`.
 
 ### 5. Generate the hardware configuration
 
-Select the machine being installed:
-
-```bash
-# Desktop (AMD)
-host=byte
-
-# Laptop (Intel), use this instead:
-# host=bit
-```
-
-Generate its hardware configuration:
-
 ```bash
 nixos-generate-config --root /mnt
-cp /mnt/etc/nixos/hardware-configuration.nix \
-  "modules/hosts/$host/_hardware.nix"
+cp /mnt/etc/nixos/hardware-configuration.nix modules/hosts/byte/_hardware.nix
 ```
 
 ### 6. Install
 
 ```bash
-nixos-install --flake "/tmp/nixdots#$host" --no-root-passwd
+nixos-install --flake "/tmp/nixdots#byte" --no-root-passwd
 ```
 
 Set the `aman` user password inside the installed system, then reboot:
@@ -105,10 +87,6 @@ reboot
 
 Remove the live ISO when the machine restarts.
 
-> **RAID0 warning:** with two SSDs, losing either SSD loses the entire Btrfs
-> filesystem. RAID0 increases usable capacity and performance but provides no
-> data redundancy.
-
 ### 7. Post-install
 
 Log in as `aman`, clone the repo to the expected path, and switch:
@@ -118,7 +96,10 @@ git clone git@github.com:rxyenv/nixdots.git ~/nixdots
 nh os switch ~/nixdots
 ```
 
-Home-manager activates automatically during the switch.
+Home-manager activates automatically during the switch. If you installed a
+secondary SSD, create a user-owned directory with
+`sudo install -d -o aman /data/aman`. The boot menu waits five seconds for
+you to pick an older generation.
 
 ---
 
@@ -140,8 +121,41 @@ nix-collect-garbage -d
 
 ---
 
+## Development
+
+Run `nix develop .#rust` or `nix develop .#backend` from this checkout for the
+Rust or backend toolchain. On workstation hosts, run `podman info` and
+`podman compose` as your regular user.
+
+## Backups
+
+To enable Restic for `byte`:
+
+1. On Debian, create a dedicated SSH account with write access to a repository
+   directory. Use a separate repository per NixOS host. Authorize a dedicated
+   backup SSH key and verify the server's host key before adding it to root's
+   known hosts on the NixOS host.
+2. Generate an age key on the NixOS host at `/var/lib/sops-nix/key.txt`,
+   owned by root and readable only by root. Use the public recipient to encrypt
+   `secrets/byte.yaml` with SOPS. The YAML needs these three encrypted values:
+
+   - `restic_repository` uses a URI like
+     `sftp:restic@debian.example:/srv/restic/byte`.
+   - `restic_password` holds the independent repository password.
+   - `restic_ssh_key` holds the dedicated SSH private key as a multiline value.
+
+3. Add the encrypted YAML to Git and rebuild. Check the first run with
+   `sudo systemctl start restic-backups-homelab.service` and
+   `sudo journalctl -u restic-backups-homelab.service`. List snapshots with
+   `sudo restic-homelab snapshots` and test a restore with
+   `sudo restic-homelab restore latest --target /tmp/restic-restore`.
+
+The timer backs up `/home/aman` and `/data` when mounted. It keeps seven daily,
+four weekly, and six monthly snapshots. Keep an independent copy of the
+repository password for recovery.
+
 ## Adding a new host
 
 1. Create `modules/hosts/<name>/` with `default.nix` and `_hardware.nix`
-2. Follow the same pattern as `byte` or `bit` in `default.nix`
+2. Follow the same pattern as `byte` in `default.nix`
 3. The `import-tree` input auto-discovers the new module — no changes to `flake.nix` needed

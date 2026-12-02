@@ -2,6 +2,54 @@
   flake.modules.homeManager.packages =
     { pkgs, ... }:
     let
+      bdcli = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+        pname = "bdcli";
+        version = "1.0.0";
+
+        src = pkgs.fetchurl {
+          url = "https://github.com/BetterDiscord/cli/releases/download/v${finalAttrs.version}/bdcli_${finalAttrs.version}_linux_amd64.tar.gz";
+          hash = "sha256-3wqX9kvkKr7Tu1NMd3AgfKePeeX4Lq62An8svUbg30Q=";
+        };
+        sourceRoot = ".";
+
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 bdcli "$out/bin/bdcli"
+          runHook postInstall
+        '';
+
+        meta = {
+          mainProgram = "bdcli";
+          platforms = [ "x86_64-linux" ];
+        };
+      });
+
+      betterDiscordAsar = pkgs.fetchurl {
+        url = "https://github.com/BetterDiscord/BetterDiscord/releases/download/v1.14.5/betterdiscord.asar";
+        hash = "sha256-JXbysdyzv1/ceaXvE3oHdUOqmqD/zYM36MJ7gmD8SfM=";
+      };
+
+      discordWithBetterDiscord = pkgs.discord.overrideAttrs (previousAttrs: {
+        postInstall = (previousAttrs.postInstall or "") + ''
+
+          # Use the BetterDiscord CLI's app.asar injection layout at build time.
+          resources="$out/opt/Discord/resources"
+          mv "$resources/app.asar" "$resources/betterdiscord.app.asar"
+          mkdir "$resources/app"
+          cat > "$resources/app/package.json" <<'EOF'
+          {"main":"index.js"}
+          EOF
+          cat > "$resources/app/index.js" <<'EOF'
+          try {
+            require("${betterDiscordAsar}");
+          } catch (error) {
+            console.error("Failed to load BetterDiscord:", error);
+          }
+          module.exports = require("../betterdiscord.app.asar");
+          EOF
+        '';
+      });
+
       writer = pkgs.stdenv.mkDerivation {
         pname = "writer";
         version = "0.1.0-unstable-2026-08-16";
@@ -130,8 +178,8 @@
         ghidra
         glib
         loupe
-        discord
-        betterdiscordctl
+        discordWithBetterDiscord
+        bdcli
         telegram-desktop
         spotiflac
         anydesk

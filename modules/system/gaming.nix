@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.gaming =
+  flake.modules.nixos.profile-gaming =
     { pkgs, ... }:
 
     {
@@ -18,9 +18,7 @@
 
       programs.gamemode.enable = true;
 
-      programs.nix-ld.enable = true;
-
-      # GUI control for AMD/NVIDIA GPU + CPU (OC, fan curves, power profiles)
+      # GUI control for AMD GPU + CPU (OC, fan curves, power profiles)
       programs.corectrl.enable = true;
 
       # Steam controllers, Steam Deck dock, etc.
