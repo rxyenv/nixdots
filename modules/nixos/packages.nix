@@ -14,6 +14,8 @@
         idevicerestore
         libirecovery
         efibootmgr
+        smartmontools
+        usbutils
         xfsprogs
         parted
         ntfs3g
