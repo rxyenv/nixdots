@@ -17,8 +17,14 @@
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
     millennium = {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
+      url = "github:SteamClientHomebrew/Millennium/v3.6.3?dir=packages/nix";
       inputs.nixpkgs.follows = "nixpkgs";
+      # The upstream source pin predates the 64-bit client build targets.
+      inputs.millennium-src.follows = "millennium-src";
+    };
+    millennium-src = {
+      url = "github:SteamClientHomebrew/Millennium/v3.6.3";
+      flake = false;
     };
 
     abyssal-gtk-theme = {
