@@ -118,9 +118,6 @@ you to pick an older generation.
 # Rebuild and switch
 nh os switch ~/nixdots
 
-# Home-manager only
-nh home switch ~/nixdots
-
 # Update all flake inputs
 nix flake update ~/nixdots
 
@@ -135,33 +132,6 @@ nix-collect-garbage -d
 Run `nix develop .#rust` or `nix develop .#backend` from this checkout for the
 Rust or backend toolchain. On workstation hosts, run `podman info` and
 `podman compose` as your regular user.
-
-## Backups
-
-To enable Restic for `byte`:
-
-1. On Debian, create a dedicated SSH account with write access to a repository
-   directory. Use a separate repository per NixOS host. Authorize a dedicated
-   backup SSH key and verify the server's host key before adding it to root's
-   known hosts on the NixOS host.
-2. Generate an age key on the NixOS host at `/var/lib/sops-nix/key.txt`,
-   owned by root and readable only by root. Use the public recipient to encrypt
-   `secrets/byte.yaml` with SOPS. The YAML needs these three encrypted values:
-
-   - `restic_repository` uses a URI like
-     `sftp:restic@debian.example:/srv/restic/byte`.
-   - `restic_password` holds the independent repository password.
-   - `restic_ssh_key` holds the dedicated SSH private key as a multiline value.
-
-3. Add the encrypted YAML to Git and rebuild. Check the first run with
-   `sudo systemctl start restic-backups-homelab.service` and
-   `sudo journalctl -u restic-backups-homelab.service`. List snapshots with
-   `sudo restic-homelab snapshots` and test a restore with
-   `sudo restic-homelab restore latest --target /tmp/restic-restore`.
-
-The timer backs up `/home/aman` and `/data` when mounted. It keeps seven daily,
-four weekly, and six monthly snapshots. Keep an independent copy of the
-repository password for recovery.
 
 ## Adding a new host
 

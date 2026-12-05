@@ -160,7 +160,6 @@ command -v bat >/dev/null 2>&1 && alias cat='bat'
 alias codex='codex "/caveman ultra"'
 
 # Local shortcuts
-alias hms='home-manager switch --flake ~/nixdots'
 alias byte='nh os switch ~/nixdots#byte'
 alias nfc='nix flake check --no-build'
 alias nfu='nix flake update'
