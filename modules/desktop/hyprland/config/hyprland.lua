@@ -9,5 +9,10 @@ require("inputs")
 require("binds")
 require("rules")
 
--- For Noctalia Color templates
-require("noctalia").apply_theme()
+-- Noctalia generates this file after the theme is configured.
+local ok, theme = pcall(require, "noctalia")
+if ok then
+  theme.apply_theme()
+elseif not theme:find("module 'noctalia' not found", 1, true) then
+  error(theme)
+end

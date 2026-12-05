@@ -1,8 +1,7 @@
 {
   flake.modules.homeManager.hyprland =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     let
-      configDir = "${config.home.homeDirectory}/nixdots/modules/desktop/hyprland/config";
       linkedLuaFiles = [
         "autostart"
         "binds"
@@ -21,15 +20,16 @@
 
       home.packages = with pkgs; [
         hyprpicker
+        hyprshot
         playerctl
-        wiremix
+        satty
       ];
 
       xdg.configFile =
         builtins.listToAttrs (
           map (name: {
             name = "hypr/${name}.lua";
-            value.source = config.lib.file.mkOutOfStoreSymlink "${configDir}/${name}.lua";
+            value.source = ./config + "/${name}.lua";
           }) linkedLuaFiles
         )
         // {

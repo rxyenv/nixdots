@@ -141,21 +141,6 @@ hl.window_rule({
   center = true,
 })
 
--- ── Scratchpads ────────────────────────────────────────────
-
--- Pin scratchpad apps (launched by the Super+Alt binds) to their
--- special workspace, floating and centered
-for _, s in ipairs({ "term", "notes", "files", "mixer", "monitor" }) do
-  hl.window_rule({
-    name = "scratch-" .. s,
-    match = { class = "^org\\.zen0x\\.scratch-" .. s .. "$" },
-    workspace = "special:" .. s,
-    float = true,
-    center = true,
-    size = { "monitor_w*0.65", "monitor_h*0.65" },
-  })
-end
-
 -- ── Workspaces ─────────────────────────────────────────────
 
 -- Persistent workspaces 1-5; workspace 6 is created on demand.

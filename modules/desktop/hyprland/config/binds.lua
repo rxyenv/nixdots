@@ -3,7 +3,7 @@ local programs = require("programs")
 local mainMod = "SUPER"
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(programs.terminal))
 hl.bind(mainMod .. " + SHIFT + Return",
-  hl.dsp.exec_cmd(programs.terminal .. " --app-id org.zen0x.tmux -e tmux new-session -A -s main"))
+  hl.dsp.exec_cmd(programs.terminal .. " --app-id org.zen0x.tmux -- tmux new-session -A -s main"))
 hl.bind(mainMod .. " + W", hl.dsp.window.close())
 hl.bind(
   mainMod .. " + SHIFT + M",
@@ -14,6 +14,9 @@ hl.bind(
   hl.dsp.exec_cmd("noctalia msg panel-toggle session")
 )
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(programs.browser))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.file_manager))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("code"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("discord"))
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
@@ -23,6 +26,7 @@ hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("noctalia msg settings-toggle"))
 hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center notifications"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("noctalia msg window-switcher hold reverse"))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region --raw | satty --filename -"))
 
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "l" }))
@@ -39,29 +43,6 @@ for i = 1, 10 do
   local key = i % 10 -- 10 maps to key 0
   hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
   hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
-end
-
--- Semantic scratchpads: toggle special workspace, autolaunch app when empty
--- (window rules pin the org.zen0x.scratch-* classes to their special workspace)
-local scratchpads = {
-  { key = 1, name = "term",    cmd = programs.terminal .. " --class org.zen0x.scratch-term" },
-  { key = 3, name = "files",   cmd = programs.terminal .. " --class org.zen0x.scratch-files -e yazi" },
-  { key = 4, name = "mixer",   cmd = programs.terminal .. " --class org.zen0x.scratch-mixer -e wiremix" },
-  { key = 5, name = "monitor", cmd = programs.terminal .. " --class org.zen0x.scratch-monitor -e btop" },
-}
-for _, s in ipairs(scratchpads) do
-  hl.bind(mainMod .. " + ALT + " .. s.key, function()
-    local wins = hl.get_workspace_windows("special:" .. s.name)
-    if wins == nil or #wins == 0 then
-      hl.dispatch(hl.dsp.exec_cmd(s.cmd))
-    else
-      hl.dispatch(hl.dsp.workspace.toggle_special(s.name))
-    end
-  end)
-  hl.bind(
-    mainMod .. " + ALT + SHIFT + " .. s.key,
-    hl.dsp.window.move({ workspace = "special:" .. s.name, follow = false })
-  )
 end
 
 hl.bind(mainMod .. " + CTRL + Escape", hl.dsp.exec_cmd("systemctl suspend"))
