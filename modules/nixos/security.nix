@@ -5,7 +5,7 @@
     {
       security.polkit.enable = true;
 
-security.pam.services.ly.enableGnomeKeyring = true;
+      security.pam.services.ly.enableGnomeKeyring = true;
 
       programs.dconf.enable = true;
 
@@ -13,6 +13,5 @@ security.pam.services.ly.enableGnomeKeyring = true;
         enable = true;
         enableSSHSupport = true;
       };
-    }
-;
+    };
 }
