@@ -5,6 +5,9 @@ let
 in
 
 {
+  flake.packages.x86_64-linux.default =
+    config.flake.nixosConfigurations.byte.config.system.build.toplevel;
+
   flake.nixosConfigurations.byte = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
     specialArgs = { inherit inputs; };
